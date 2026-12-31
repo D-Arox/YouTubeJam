@@ -69,6 +69,8 @@ data class JamSettings(
     val playerApp: PlayerApp = PlayerApp.YOUTUBE,
     val maxPerGuest: Int = 3,
     val showBubble: Boolean = true,
+    val keepAwake: Boolean = true,
+    val dimScreen: Boolean = false,
 )
 
 object VideoIds {

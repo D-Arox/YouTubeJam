@@ -45,6 +45,8 @@ class JamRepository(context: Context) {
         playerApp = PlayerApp.from(prefs.getString("playerApp", null)),
         maxPerGuest = prefs.getInt("maxPerGuest", 3),
         showBubble = prefs.getBoolean("showBubble", true),
+        keepAwake = prefs.getBoolean("keepAwake", true),
+        dimScreen = prefs.getBoolean("dimScreen", false),
     )
 
     fun updateSettings(transform: (JamSettings) -> JamSettings) {
@@ -56,6 +58,8 @@ class JamRepository(context: Context) {
             .putString("playerApp", next.playerApp.name)
             .putInt("maxPerGuest", next.maxPerGuest)
             .putBoolean("showBubble", next.showBubble)
+            .putBoolean("keepAwake", next.keepAwake)
+            .putBoolean("dimScreen", next.dimScreen)
             .apply()
     }
 

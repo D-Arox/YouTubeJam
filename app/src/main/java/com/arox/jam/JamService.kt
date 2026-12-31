@@ -97,11 +97,14 @@ class JamService : Service() {
 
         scope.launch {
             combine(app.repo.state, app.repo.settings) { s, settings ->
-                Triple(s.queue.size, s.nowPlaying?.title, settings.showBubble)
-            }.distinctUntilChanged().collect { (queued, title, showBubble) ->
+                listOf(s.queue.size, s.nowPlaying?.title, settings.showBubble, settings.keepAwake, settings.dimScreen)
+            }.distinctUntilChanged().collect { v ->
+                val queued = v[0] as Int
+                val title = v[1] as String?
                 getSystemService(NotificationManager::class.java)
                     .notify(NOTIFICATION_ID, buildNotification(queued, title))
-                if (showBubble) { bubble.show(); bubble.update(queued) } else bubble.hide()
+                if (v[2] as Boolean) { bubble.show(); bubble.update(queued) } else bubble.hideBubbleOnly()
+                bubble.setAwake(keep = v[3] as Boolean, dim = v[4] as Boolean)
             }
         }
         // The phone's address can change (Wi-Fi switch, hotspot on). Refresh it now and then.

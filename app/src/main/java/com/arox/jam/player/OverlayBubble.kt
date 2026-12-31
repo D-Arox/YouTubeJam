@@ -9,6 +9,7 @@ import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -108,7 +109,54 @@ class OverlayBubble(private val context: Context) {
         label?.text = if (queued == 0) "Jam" else "Jam · $queued als Nächstes"
     }
 
+    // ── party mode: keep the screen on (and optionally dim it) on top of YouTube ──
+    private var awake: View? = null
+    private var awakeDim: Boolean? = null
+
+    /**
+     * A 1×1 invisible overlay window with FLAG_KEEP_SCREEN_ON. While it is on screen the phone
+     * never locks, whichever app is in front, so the next song can always start.
+     */
+    fun setAwake(keep: Boolean, dim: Boolean) {
+        if (!keep || !canShow()) { removeAwake(); return }
+        if (awake != null && awakeDim == dim) return
+        removeAwake()
+        val v = View(context)
+        val lp = WindowManager.LayoutParams(
+            1, 1,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            if (dim) screenBrightness = 0.02f
+        }
+        try {
+            wm.addView(v, lp)
+            awake = v
+            awakeDim = dim
+        } catch (e: Exception) {
+            awake = null
+        }
+    }
+
+    private fun removeAwake() {
+        awake?.let { v -> runCatching { wm.removeView(v) } }
+        awake = null
+        awakeDim = null
+    }
+
+    /** Removes the pill but leaves party mode on. */
+    fun hideBubbleOnly() {
+        root?.let { v -> runCatching { wm.removeView(v) } }
+        root = null
+        label = null
+        params = null
+    }
+
     fun hide() {
+        removeAwake()
         root?.let { v -> runCatching { wm.removeView(v) } }
         root = null
         label = null

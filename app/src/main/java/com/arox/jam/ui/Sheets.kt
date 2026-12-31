@@ -109,11 +109,14 @@ fun SettingsSheet(app: JamApp, onDismiss: () -> Unit) {
     var player by remember { mutableStateOf(initial.playerApp) }
     var limit by remember { mutableStateOf(initial.maxPerGuest) }
     var bubble by remember { mutableStateOf(initial.showBubble) }
+    var awake by remember { mutableStateOf(initial.keepAwake) }
+    var dim by remember { mutableStateOf(initial.dimScreen) }
 
     fun save() = app.repo.updateSettings {
         it.copy(
             jamName = name.trim().ifBlank { "Jam" }.take(40),
             apiKey = key.trim(), playerApp = player, maxPerGuest = limit, showBubble = bubble,
+            keepAwake = awake, dimScreen = dim,
         )
     }
 
@@ -197,6 +200,18 @@ fun SettingsSheet(app: JamApp, onDismiss: () -> Unit) {
                 ) { Text("Schlüssel in der Google Cloud Console erstellen") }
             }
 
+            ToggleRow(
+                "Party-Modus: Handy bleibt wach",
+                "Solange die Jam läuft, geht der Bildschirm nicht aus und das Handy sperrt sich nicht. " +
+                    "Ist es gesperrt, kann der nächste Song nicht starten. Am besten ans Ladekabel.",
+                awake,
+            ) { awake = it }
+            if (awake) ToggleRow(
+                "Bildschirm abdunkeln",
+                "Fast schwarz statt voller Helligkeit, spart Akku. YouTube läuft trotzdem weiter.",
+                dim,
+            ) { dim = it }
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Jam-Blase über YouTube", style = MaterialTheme.typography.titleSmall)
@@ -209,6 +224,18 @@ fun SettingsSheet(app: JamApp, onDismiss: () -> Unit) {
                 Switch(checked = bubble, onCheckedChange = { bubble = it })
             }
         }
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(help, style = MaterialTheme.typography.bodySmall, color = Ice.textMuted)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

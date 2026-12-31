@@ -24,8 +24,9 @@ through your own YouTube (or YouTube Music) app, so your Premium applies: no ads
 
 ## Limits
 
-- Keep the phone unlocked with YouTube in front (YouTube keeps the screen on while a video plays).
-  If the screen locks, the next song may not start until you unlock.
+- Party mode (on by default) keeps the screen awake over YouTube via an invisible overlay window,
+  optionally dimmed, so the phone never locks during the jam. If it does get locked, the next song
+  can't start until you unlock (Android doesn't let an app open YouTube over the lock screen).
 - If you pick a different video in YouTube by hand, Jam treats it as "song over" and plays the next
   queued song.
 
