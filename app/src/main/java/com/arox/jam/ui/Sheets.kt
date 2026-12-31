@@ -174,9 +174,9 @@ fun SettingsSheet(app: JamApp, onDismiss: () -> Unit) {
             }
 
             Section(
-                "YouTube-Suche",
-                "Ohne Schlüssel können Gäste nur Links einfügen. Mit einem kostenlosen YouTube-Data-API-Schlüssel " +
-                    "gehen rund 100 Suchen am Tag. Er bleibt auf deinem Handy.",
+                "Ersatz-Schlüssel für die Suche (optional)",
+                "Die Suche läuft ohne Schlüssel über YouTube selbst. Falls das mal hakt, springt ein kostenloser " +
+                    "YouTube-Data-API-Schlüssel ein (rund 100 Suchen am Tag). Er bleibt auf deinem Handy.",
             ) {
                 OutlinedTextField(
                     value = key, onValueChange = { key = it.trim() }, singleLine = true,

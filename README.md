@@ -10,15 +10,16 @@ through your own YouTube (or YouTube Music) app, so your Premium applies: no ads
 - **Playback:** each song is opened in the YouTube app via a deep link. With notification access the
   app reads YouTube's media session, sees when a song is about to end (or when YouTube's autoplay
   takes over) and opens the next queued song. With an empty queue, YouTube's own autoplay continues.
-- **Search:** optional YouTube Data API v3 key (free, ~100 searches/day). The key stays on the phone;
-  guests' searches go through it. Pasted links always work without a key.
+- **Search:** works without a key: the phone queries YouTube's own web search endpoint (the one
+  youtube.com uses; unofficial, so it can break if YouTube changes it). An optional YouTube Data API
+  v3 key (free, ~100 searches/day) takes over as a fallback. Pasted links always work.
 
 ## Setup on the phone
 
 1. Install the APK from the latest *Build APK* workflow run (artifact `YouTubeJam-apk`).
 2. Open Jam and grant the three permissions on the setup card: notification access ("Wiedergabe
    mitlesen"), display over other apps, notifications.
-3. Optional: Settings → paste a YouTube Data API key.
+3. Optional: Settings → paste a YouTube Data API key as a search fallback.
 4. Start the jam, show the QR code, open YouTube once and keep it in front while the party runs.
 
 ## Limits
