@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
@@ -25,3 +28,12 @@ jobs:
         with:
           name: YouTubeJam-apk
           path: YouTubeJam.apk
+      - name: Publish APK to the apk branch
+        run: |
+          mkdir out && cp YouTubeJam.apk out/ && cd out
+          git init -q -b apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add YouTubeJam.apk
+          git commit -qm "APK from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
