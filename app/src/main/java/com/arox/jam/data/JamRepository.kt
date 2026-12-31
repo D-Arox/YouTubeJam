@@ -70,7 +70,7 @@ class JamRepository(context: Context) {
     fun setError(message: String?) = _state.update { it.copy(lastError = message) }
 
     // ── guests ──────────────────────────────────────────────────────────────
-    fun addSong(info: VideoInfo, guestId: String, guestName: String, isHost: Boolean = false): AddResult =
+    fun addSong(info: VideoInfo, guestId: String, guestName: String, isHost: Boolean = false): AddResult {
         synchronized(lock) {
             val s = _state.value
             val name = guestName.trim().take(24).ifBlank { "Gast" }
@@ -97,15 +97,18 @@ class JamRepository(context: Context) {
             _state.update {
                 it.copy(queue = it.queue + item, guests = it.guests + (guestId to name))
             }
-            AddResult.Added(item, _state.value.queue.size)
+            return AddResult.Added(item, _state.value.queue.size)
         }
+    }
 
     /** Guests may remove their own songs; the host ([guestId] == null) may remove any. */
-    fun remove(itemId: String, guestId: String?): Boolean = synchronized(lock) {
-        val item = _state.value.queue.firstOrNull { it.id == itemId } ?: return false
-        if (guestId != null && item.guestId != guestId) return false
-        _state.update { s -> s.copy(queue = s.queue.filterNot { it.id == itemId }) }
-        true
+    fun remove(itemId: String, guestId: String?): Boolean {
+        synchronized(lock) {
+            val item = _state.value.queue.firstOrNull { it.id == itemId } ?: return false
+            if (guestId != null && item.guestId != guestId) return false
+            _state.update { s -> s.copy(queue = s.queue.filterNot { it.id == itemId }) }
+            return true
+        }
     }
 
     // ── host queue editing ──────────────────────────────────────────────────

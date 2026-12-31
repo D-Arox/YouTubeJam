@@ -125,11 +125,16 @@ class JamServer(
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────
-    private fun readJson(session: IHTTPSession): JSONObject? = runCatching {
-        val files = HashMap<String, String>()
-        session.parseBody(files)
-        JSONObject(files["postData"] ?: return null)
-    }.getOrNull()
+    private fun readJson(session: IHTTPSession): JSONObject? {
+        return try {
+            val files = HashMap<String, String>()
+            session.parseBody(files)
+            val body = files["postData"] ?: return null
+            JSONObject(body)
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     private fun asset(path: String, mime: String, cache: Boolean = false): Response = try {
         val bytes = context.assets.open(path).use { it.readBytes() }
